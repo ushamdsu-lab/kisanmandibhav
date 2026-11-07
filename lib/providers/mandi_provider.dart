@@ -745,11 +745,15 @@ class MandiProvider extends ChangeNotifier {
     return [...districtMatches, ...stateMatches];
   }
 
+  static final _regexFandV = RegExp(r'\s*\(F&V\)', caseSensitive: false);
+  static final _regexGrain = RegExp(r'\s*\(Grain\)', caseSensitive: false);
+  static final _regexApmc = RegExp(r'\s*APMC', caseSensitive: false);
+
   String _cleanMarketName(String market) {
     return market
-        .replaceAll(RegExp(r'\s*\(F&V\)', caseSensitive: false), '')
-        .replaceAll(RegExp(r'\s*\(Grain\)', caseSensitive: false), '')
-        .replaceAll(RegExp(r'\s*APMC', caseSensitive: false), '')
+        .replaceAll(_regexFandV, '')
+        .replaceAll(_regexGrain, '')
+        .replaceAll(_regexApmc, '')
         .trim();
   }
 

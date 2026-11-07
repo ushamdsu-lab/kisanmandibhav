@@ -735,13 +735,19 @@ class _MandiScreenState extends State<MandiScreen> with SingleTickerProviderStat
                             },
                           );
 
-                          // Show Google AdMob native inline ad after item 4, then every 15 items
-                          if (index == 4 || (index > 4 && (index - 4) % 15 == 0)) {
+                          // Show Google AdMob native inline ad:
+                          // If list is small (<= 4 items), show after 1st item.
+                          // Otherwise show after item 3, and then every 10 items.
+                          final bool shouldShowInlineAd =
+                              (provider.rates.length <= 4 && index == 0) ||
+                              (index == 3 || (index > 3 && (index - 3) % 10 == 0));
+
+                          if (shouldShowInlineAd) {
                             return Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                InlineAdCard(enabled: AdService.enableMandiInlineCards),
                                 card,
+                                InlineAdCard(enabled: AdService.enableMandiInlineCards),
                               ],
                             );
                           }

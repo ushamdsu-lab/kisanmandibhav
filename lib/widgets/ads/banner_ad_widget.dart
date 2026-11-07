@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../services/ad_service.dart';
 
-/// Reusable Google Mobile Ads Banner Widget with auto-lifecycle and error collapsing
+/// Reusable Google Mobile Ads Banner Widget with auto-lifecycle, retry and error collapsing
 class BannerAdWidget extends StatefulWidget {
   final AdSize adSize;
   final EdgeInsetsGeometry margin;
@@ -25,21 +26,41 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   BannerAd? _bannerAd;
   bool _isAdLoaded = false;
   bool _hasFailed = false;
+  int _retryCount = 0;
+  Timer? _retryTimer;
 
   @override
   void initState() {
     super.initState();
+    _initAndLoad();
+  }
+
+  void _initAndLoad() {
+    if (!AdService.isInitialized) {
+      _retryTimer?.cancel();
+      _retryTimer = Timer(const Duration(milliseconds: 700), () {
+        if (mounted) _loadAd();
+      });
+      return;
+    }
     _loadAd();
   }
 
   void _loadAd() {
     if (!widget.enabled || !AdService.enableAllAds || !AdService.isSupportedPlatform) {
-      setState(() => _hasFailed = true);
+      if (mounted) setState(() => _hasFailed = true);
       return;
     }
 
+    final unitId = AdService.bannerAdUnitId;
+    if (unitId.isEmpty) {
+      if (mounted) setState(() => _hasFailed = true);
+      return;
+    }
+
+    _bannerAd?.dispose();
     _bannerAd = BannerAd(
-      adUnitId: AdService.bannerAdUnitId,
+      adUnitId: unitId,
       size: widget.adSize,
       request: const AdRequest(),
       listener: BannerAdListener(
@@ -48,17 +69,29 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
             setState(() {
               _isAdLoaded = true;
               _hasFailed = false;
+              _retryCount = 0;
             });
           }
         },
         onAdFailedToLoad: (ad, error) {
-          debugPrint('[BannerAdWidget] Failed to load banner ad: ${error.message}');
+          debugPrint('[BannerAdWidget] Failed to load banner ad (${error.code}): ${error.message}');
           ad.dispose();
+          _bannerAd = null;
           if (mounted) {
-            setState(() {
-              _isAdLoaded = false;
-              _hasFailed = true;
-            });
+            if (_retryCount < 2) {
+              _retryCount++;
+              final delay = _retryCount == 1 ? 4 : 8;
+              debugPrint('[BannerAdWidget] Scheduling retry #$_retryCount in ${delay}s');
+              _retryTimer?.cancel();
+              _retryTimer = Timer(Duration(seconds: delay), () {
+                if (mounted) _loadAd();
+              });
+            } else {
+              setState(() {
+                _isAdLoaded = false;
+                _hasFailed = true;
+              });
+            }
           }
         },
       ),
@@ -69,6 +102,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _bannerAd?.dispose();
     super.dispose();
   }

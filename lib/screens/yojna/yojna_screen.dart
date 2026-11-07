@@ -465,8 +465,8 @@ class _YojnaScreenState extends State<YojnaScreen> {
                         return Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            InlineAdCard(enabled: AdService.enableYojnaInlineCards),
                             card,
+                            InlineAdCard(enabled: AdService.enableYojnaInlineCards),
                           ],
                         );
                       }

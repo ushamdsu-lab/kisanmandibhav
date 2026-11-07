@@ -134,12 +134,19 @@ class KisanChatService {
     'ber': ['बेर', 'ber', 'jujube'],
   };
 
+  static final _emojiAndSpecialCharRegex = RegExp(
+    r'[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}👉🩺🌾•💡📢⚠️💰📈📊📅🏛️🌱💊💧🍃*|]',
+    unicode: true,
+  );
+  static final _punctuationRegex = RegExp(r'[?,!:;()"\-]');
+  static final _multipleSpacesRegex = RegExp(r'\s+');
+
   /// Clean user input by removing symbols, punctuation, and emojis
   static String _cleanInput(String input) {
     return input
-        .replaceAll(RegExp(r'[\u{1F300}-\u{1F9FF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|👉|🩺|🌾|•|💡|📢|⚠️|💰|📈|📊|📅|🏛️|🌱|💊|💧|🍃|\*]', unicode: true), ' ')
-        .replaceAll(RegExp(r'[?,!:;()"\-]'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(_emojiAndSpecialCharRegex, ' ')
+        .replaceAll(_punctuationRegex, ' ')
+        .replaceAll(_multipleSpacesRegex, ' ')
         .trim()
         .toLowerCase();
   }

@@ -478,7 +478,7 @@ class _MausamScreenState extends State<MausamScreen> {
                           ).animate().fadeIn(delay: 300.ms, duration: 400.ms),
                         ),
 
-                        // Ads Integration
+                        // Ads Integration (Right below radar map, exactly where they were originally)
                         if (AdService.enableMausamInlineCards)
                           const SliverToBoxAdapter(
                             child: Padding(
@@ -487,6 +487,7 @@ class _MausamScreenState extends State<MausamScreen> {
                             ),
                           ),
 
+                        // Bottom Banner Ad
                         if (AdService.enableMausamBanner)
                           const SliverToBoxAdapter(
                             child: Padding(

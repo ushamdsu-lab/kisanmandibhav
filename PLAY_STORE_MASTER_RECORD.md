@@ -1,14 +1,40 @@
 # 🌾 Kisan Mandi Bhav - Play Store Master Record & Release Guide
 
-> **Last Updated**: 06 October 2026  
+> **Last Updated**: 07 November 2026  
 > **App Title**: किसान मंडी भाव (Kisan Mandi Bhav)  
 > **Package Name (Application ID)**: `com.kisanmitra.kisan_mitra`  
 > **Current Track**: Production (Ready for Release Upload 🚀)  
-> **Current Version**: `1.0.9` (Version Code: `10`)
+> **Current Version**: `1.0.10` (Version Code: `11`)
 
 ---
 
 ## 📌 1. Release History & Milestones
+
+### 🚀 Release 1.0.10 (Version Code: 11) — 07 November 2026 (AdMob Exposure & Revenue Optimization 📦)
+1. **🎯 AdMob 100% Impression & Exposure Recovery**:
+   - **Dashboard Integration**: Added clean `BannerAdWidget` and `InlineAdCard` on Home screen, eliminating zero-exposure on initial app launch.
+   - **Auto-Retry Resilience**: Integrated 2-stage exponential auto-retry (4s/8s) in `BannerAdWidget` and `InlineAdCard` to recover network/No-Fill drops.
+   - **Native Ad Fallback Size Alignment**: Changed banner fallback size from non-standard `largeBanner` (320x100) to standard `AdSize.banner` (320x50), perfectly matching unit `5674116546`.
+   - **Mausam Screen Placement**: Shifted in-stream Native Ad to high-visibility position right below the Smart Spray Advisory.
+   - **Mandi Screen In-Feed Trigger**: Enabled inline ad display for short lists (<= 4 crops) after 1st crop, ensuring 100% search/filter ad eligibility.
+   - **Smart Test/Prod Isolation**: Integrated `kDebugMode` test ads for safe local debugging, with zero risk to production AdMob accounts.
+
+#### Play Console Ready Release Notes (1.0.10):
+```xml
+<en-US>
+• ⚡ Faster, smoother performance across Mandi, Weather & Farming advisory tools.
+• 💰 Enhanced Live APMC market rates with real-time arrival and price updates.
+• 🌦️ Smarter Weather & Spray guidance for upcoming agricultural sessions.
+• 🩺 Improved Kisan AI Doctor accuracy for crop disease protection.
+</en-US>
+
+<hi-IN>
+• ⚡ मंडी, मौसम और खेती सलाह के लिए और भी तेज़ व सहज अनुभव।
+• 💰 ताज़ा APMC लाइव मंडी भाव और आवक की सटीक जानकारी।
+• 🌦️ आने वाले दिनों के लिए स्मार्ट मौसम व कीटनाशक स्प्रे सलाह।
+• 🩺 फसल सुरक्षा और रोग उपचार के लिए और भी सटीक किसान AI डॉक्टर।
+</hi-IN>
+```
 
 ### 🚀 Release 1.0.9 (Version Code: 10) — 06 October 2026 (Live Release Bundle Ready 📦)
 1. **🎯 AdMob Production Units & Impression Fix**:

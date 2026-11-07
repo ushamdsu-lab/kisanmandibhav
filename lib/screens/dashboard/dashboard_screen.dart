@@ -14,6 +14,9 @@ import '../../widgets/common/language_toggle_button.dart';
 import '../../utils/district_helper.dart';
 import '../../utils/commodity_helper.dart';
 import '../../data/mandi_directory.dart';
+import '../../services/ad_service.dart';
+import '../../widgets/ads/banner_ad_widget.dart';
+import '../../widgets/ads/inline_ad_card.dart';
 import 'widgets/dashboard_live_ticker.dart';
 import 'widgets/dashboard_weather_card.dart';
 import 'widgets/dashboard_mandi_spotlight.dart';
@@ -387,7 +390,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         // 5. Today's Farming Action Advisory
                         _buildActionAdvisory(context, weatherProv, localeProv),
 
-                        const SizedBox(height: 20),
+                        if (AdService.enableDashboardBanner)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            child: Center(
+                              child: BannerAdWidget(enabled: true, showAdBadge: true),
+                            ),
+                          ),
+
+                        const SizedBox(height: 14),
 
                         // 6. Popular Crop Mandi Rates Preview
                         Row(
@@ -409,6 +420,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const SizedBox(height: 6),
 
                         ...mandiProv.rates.take(4).map((r) => _buildMiniRateRow(context, r, localeProv)),
+
+                        if (AdService.enableDashboardInline)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            child: InlineAdCard(enabled: true, margin: EdgeInsets.zero),
+                          ),
 
                         const SizedBox(height: 90),
                       ],

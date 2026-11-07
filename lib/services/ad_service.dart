@@ -10,7 +10,7 @@ class AdService {
   static bool _isInitialized = false;
   static bool get isInitialized => _isInitialized;
 
-  /// SET TO `false` IN PRODUCTION WHEN USING YOUR REAL ADMOB AD UNIT IDS
+  /// App is LIVE on Play Store. Strictly PRODUCTION ADS only.
   static bool isTestMode = false;
 
   /// Online URL to update manual sponsor ads without rebuilding app
@@ -28,6 +28,8 @@ class AdService {
   static bool enableCustomSponsorAds = false;
 
   /// Specific Screens ke liye ON/OFF Switches:
+  static bool enableDashboardBanner = true;
+  static bool enableDashboardInline = true;
   static bool enableMandiBanner = true;
   static bool enableMandiInlineCards = true;
   static bool enableMausamBanner = true;

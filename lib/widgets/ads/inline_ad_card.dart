@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../config/theme.dart';
@@ -24,21 +25,35 @@ class _InlineAdCardState extends State<InlineAdCard> {
   bool _isNativeAdLoaded = false;
   bool _isBannerAdLoaded = false;
   bool _hasFailed = false;
+  int _retryCount = 0;
+  Timer? _retryTimer;
 
   @override
   void initState() {
     super.initState();
+    _initAndLoad();
+  }
+
+  void _initAndLoad() {
+    if (!AdService.isInitialized) {
+      _retryTimer?.cancel();
+      _retryTimer = Timer(const Duration(milliseconds: 700), () {
+        if (mounted) _loadInlineAd();
+      });
+      return;
+    }
     _loadInlineAd();
   }
 
   void _loadInlineAd() {
     if (!widget.enabled || !AdService.enableAllAds || !AdService.isSupportedPlatform) {
-      setState(() => _hasFailed = true);
+      if (mounted) setState(() => _hasFailed = true);
       return;
     }
 
     final nativeId = AdService.nativeAdUnitId;
     if (nativeId.isNotEmpty && !nativeId.contains('XXXXX')) {
+      _nativeAd?.dispose();
       _nativeAd = NativeAd(
         adUnitId: nativeId,
         request: const AdRequest(),
@@ -53,6 +68,7 @@ class _InlineAdCardState extends State<InlineAdCard> {
               setState(() {
                 _isNativeAdLoaded = true;
                 _hasFailed = false;
+                _retryCount = 0;
               });
             }
           },
@@ -73,9 +89,16 @@ class _InlineAdCardState extends State<InlineAdCard> {
   }
 
   void _loadBannerAd() {
+    final bannerId = AdService.bannerAdUnitId;
+    if (bannerId.isEmpty) {
+      if (mounted) setState(() => _hasFailed = true);
+      return;
+    }
+
+    _bannerAd?.dispose();
     _bannerAd = BannerAd(
-      adUnitId: AdService.bannerAdUnitId,
-      size: AdSize.largeBanner, // 320x100
+      adUnitId: bannerId,
+      size: AdSize.banner, // 320x50 matches standard AdMob banner unit
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
@@ -83,6 +106,7 @@ class _InlineAdCardState extends State<InlineAdCard> {
             setState(() {
               _isBannerAdLoaded = true;
               _hasFailed = false;
+              _retryCount = 0;
             });
           }
         },
@@ -91,10 +115,20 @@ class _InlineAdCardState extends State<InlineAdCard> {
           ad.dispose();
           _bannerAd = null;
           if (mounted) {
-            setState(() {
-              _isBannerAdLoaded = false;
-              _hasFailed = true;
-            });
+            if (_retryCount < 2) {
+              _retryCount++;
+              final delay = _retryCount == 1 ? 5 : 10;
+              debugPrint('[InlineAdCard] Scheduling retry #$_retryCount in ${delay}s');
+              _retryTimer?.cancel();
+              _retryTimer = Timer(Duration(seconds: delay), () {
+                if (mounted) _loadInlineAd();
+              });
+            } else {
+              setState(() {
+                _isBannerAdLoaded = false;
+                _hasFailed = true;
+              });
+            }
           }
         },
       ),
@@ -105,6 +139,7 @@ class _InlineAdCardState extends State<InlineAdCard> {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _nativeAd?.dispose();
     _bannerAd?.dispose();
     super.dispose();

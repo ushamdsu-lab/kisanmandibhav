@@ -1,7 +1,7 @@
 name: kisan_mitra
 description: "KisanMitra - Kisan ke liye Smart App"
 publish_to: 'none'
-version: 1.0.9+10
+version: 1.0.10+11
 
 environment:
   sdk: ^3.11.5
